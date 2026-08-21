@@ -4,103 +4,117 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pendaftaran Resmi Rohis 2026/2027</title>
-    <!-- Tailwind CSS untuk Desain Premium -->
+    <!-- Tailwind CSS Resmi -->
     <script src="https://tailwindcss.com"></script>
-    <!-- Alpine.js untuk Animasi Transisi & Logika Multi-step -->
+    <!-- Alpine.js untuk Logika Stepper -->
     <script defer src="https://jsdelivr.net"></script>
-    <!-- Font Inter & Playfair Display untuk Kombinasi Judul Estetik -->
     <link href="https://googleapis.com" rel="stylesheet">
-    
-    <style> 
-        body { font-family: 'Inter', sans-serif; }
-        .font-serif-islamic { font-family: 'Playfair Display', serif; }
-        /* Animasi Latar Belakang Bergerak Lembut */
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        .animated-bg {
-            background: linear-gradient(-45deg, #0f172a, #1e293b, #042f1a, #022c22);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-        }
-    </style>
+    <style> body { font-family: 'Inter', sans-serif; } </style>
 </head>
-<body class="animated-bg text-slate-100 min-h-screen flex items-center justify-center p-4 relative overflow-x-hidden">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
 
-    <!-- Efek Dekorasi Cahaya Berpendar di Latar Belakang -->
-    <div class="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
-    <div class="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[120px] pointer-events-none"></div>
-
-    <!-- BOX UTAMA FORMULIR -->
-    <div x-data="{ step: 1, nama: '', kelas: '', jk: '', wa: '', divisi: '', tujuan: '', alasan: '', visimisi: '' }" 
-         class="bg-slate-900/70 backdrop-blur-xl shadow-2xl rounded-3xl max-w-xl w-full p-6 md:p-8 border border-slate-700/40 relative z-10 transition-all duration-500">
+    <!-- Container Utama menggunakan Alpine.js -->
+    <div x-data="{ step: 1, nama: '', kelas: '', jk: '', wa: '', divisi: '', tujuan: '', alasan: '', visimisi: '' }" class="bg-slate-900 border border-slate-800 shadow-2xl rounded-2xl max-w-xl w-full p-6 md:p-8 transition-all duration-300 my-4">
         
-        <!-- Header Formulir (Akan Sembunyi Otomatis di Step Terakhir) -->
-        <div class="text-center mb-8" x-show="step < 4" x-transition:enter="transition ease-out duration-300">
-            <span class="bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-500/20 shadow-[0_0_15px_rgba(16,185,129,0.1)]">Masa Bakti 2026 / 2027</span>
-            <h1 class="text-2xl font-bold text-white mt-3 tracking-tight">Pendaftaran Anggota Baru ROHIS</h1>
-            <p class="text-sm text-slate-400 mt-1 font-serif-islamic italic">"Membentuk Generasi Islami yang Cerdas, Kreatif, dan Berakhlak Mulia"</p>
+        <!-- Header -->
+        <div class="text-center mb-8" x-show="step < 4">
+            <span class="bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-500/20">Masa Bakti 2026 / 2027</span>
+            <h1 class="text-2xl font-bold text-white mt-2">Pendaftaran Anggota Baru ROHIS</h1>
+            <p class="text-sm text-slate-400 mt-1">Sistem Seleksi dan Peminatan Anggota</p>
         </div>
 
-        <!-- Progress Bar Dinamis dengan Efek Glow Animasi -->
+        <!-- Progress Bar -->
         <div class="mb-8" x-show="step < 4">
-            <div class="flex justify-between text-xs font-medium text-slate-400 mb-2">
-                <span x-text="'Tahapan ' + step + ' dari 3'" class="bg-slate-800 px-2 py-0.5 rounded-md"></span>
-                <span x-text="step === 1 ? '33%' : step === 2 ? '66%' : '100%'" class="text-emerald-400 font-semibold"></span>
+            <div class="flex justify-between text-xs font-medium text-slate-500 mb-2">
+                <span x-text="'Tahapan ' + step + ' dari 3'"></span>
+                <span x-text="step === 1 ? '33%' : step === 2 ? '66%' : '100%'"></span>
             </div>
-            <div class="w-full bg-slate-800/80 h-2 rounded-full overflow-hidden p-[1px] border border-slate-700/30">
-                <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500 ease-in-out shadow-[0_0_12px_rgba(16,185,129,0.6)]" :style="'width: ' + (step === 1 ? '33%' : step === 2 ? '66%' : '100%')"></div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full transition-all duration-500 ease-in-out shadow-[0_0_10px_rgba(16,185,129,0.5)]" :style="'width: ' + (step === 1 ? '33%' : step === 2 ? '66%' : '100%')"></div>
             </div>
         </div>
 
         <!-- FORM UTAMA -->
-        <form @submit.prevent="step = 4" class="overflow-hidden">
+        <form @submit.prevent="step = 4">
             
-            <!-- STEP 1: IDENTITAS PRIBADI -->
-            <div x-show="step === 1" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-x-8" x-transition:enter-end="opacity-100 translate-x-0" class="space-y-4">
+            <!-- STEP 1: DATA DIRI -->
+            <div x-show="step === 1" class="space-y-5">
                 <div class="border-b border-slate-800 pb-2 mb-4">
-                    <h3 class="text-lg font-semibold text-white flex items-center gap-2">👤 <span class="bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">1. Identitas Pribadi</span></h3>
+                    <h3 class="text-lg font-semibold text-white">1. Identitas Pribadi</h3>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Nama Lengkap *</label>
-                    <input type="text" x-model="nama" required class="w-full bg-slate-800/40 border border-slate-700/60 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition placeholder-slate-500 text-sm" placeholder="Contoh: Muhammad Ali">
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tulis nama lengkap Anda sesuai dengan lembar absen kelas resmi.</span>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">Nama Lengkap *</label>
+                    <input type="text" x-model="nama" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="Sesuai absen kelas">
+                    <p class="text-[11px] text-slate-500 italic mt-0.5">Tulis nama lengkap Anda sesuai dengan lembar absen kelas resmi.</p>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Kelas *</label>
-                    <input type="text" x-model="kelas" required class="w-full bg-slate-800/40 border border-slate-700/60 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition placeholder-slate-500 text-sm" placeholder="Contoh: X-PPLG 1 / XI-AKL 2">
-                    <span class="text-[11px] text-slate-500 mt-1 block">Masukkan jurusan dan rombongan belajar Anda saat ini.</span>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">Kelas *</label>
+                    <input type="text" x-model="kelas" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="Contoh: X-PPLG 1">
+                    <p class="text-[11px] text-slate-500 italic mt-0.5">Masukkan jurusan dan rombongan belajar Anda saat ini.</p>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Jenis Kelamin *</label>
-                    <select x-model="jk" required class="w-full bg-slate-800/40 border border-slate-700/60 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm">
-                        <option value="" class="bg-slate-900 text-slate-400">Pilih Jenis Kelamin</option>
-                        <option value="Laki-laki" class="bg-slate-900 text-white">Laki-laki (Ikhwan)</option>
-                        <option value="Perempuan" class="bg-slate-900 text-white">Perempuan (Akhwat)</option>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">Jenis Kelamin *</label>
+                    <select x-model="jk" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
+                        <option value="">Pilih Jenis Kelamin</option>
+                        <option value="Laki-laki">Laki-laki (Ikhwan)</option>
+                        <option value="Perempuan">Perempuan (Akhwat)</option>
                     </select>
-                    <span class="text-[11px] text-slate-500 mt-1 block">Digunakan untuk pembagian kelompok mentoring agama nantinya.</span>
+                    <p class="text-[11px] text-slate-500 italic mt-0.5">Digunakan untuk pembagian kelompok mentoring agama nantinya.</p>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">No. WhatsApp Aktif *</label>
-                    <input type="tel" x-model="wa" required class="w-full bg-slate-800/40 border border-slate-700/60 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition placeholder-slate-500 text-sm" placeholder="08xxxxxxxxxx">
-                    <span class="text-[11px] text-slate-500 mt-1 block">Pastikan nomor ini aktif untuk diundang masuk ke grup utama koordinasi.</span>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">No. WhatsApp Aktif *</label>
+                    <input type="tel" x-model="wa" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="08xxxxxxxxxx">
+                    <p class="text-[11px] text-slate-500 italic mt-0.5">Pastikan nomor ini aktif untuk diundang masuk ke grup utama koordinasi.</p>
                 </div>
+                
                 <div class="pt-4">
-                    <button type="button" @click="if(nama && kelas && jk && wa) step = 2" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold py-3 rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg shadow-emerald-600/20 text-sm">Lanjut ke Peminatan Divisi →</button>
+                    <button type="button" @click="if(nama && kelas && jk && wa) step = 2" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition shadow-lg text-sm">Lanjut ke Peminatan Divisi →</button>
                 </div>
             </div>
 
-            <!-- STEP 2: PILIHAN DIVISI & TUJUAN -->
-            <div x-show="step === 2" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-x-8" x-transition:enter-end="opacity-100 translate-x-0" class="space-y-4">
+            <!-- STEP 2: DIVISI & TUJUAN -->
+            <div x-show="step === 2" class="space-y-5">
                 <div class="border-b border-slate-800 pb-2 mb-4">
-                    <h3 class="text-lg font-semibold text-white flex items-center gap-2">🌿 <span class="bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">2. Peminatan & Tujuan</span></h3>
+                    <h3 class="text-lg font-semibold text-white">2. Peminatan & Tujuan</h3>
                 </div>
+                
                 <div>
-                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Pilih Divisi yang Ingin Kamu Masuki *</label>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-                        <label class="flex items-center p-3 bg-slate-800/20 border border-slate-700/50 rounded-xl cursor-pointer hover:bg-slate-800/60 transition-all duration-200"><input type="radio" name="div" value="HBI (Hari Besar Islam)" x-model="divisi" required class="mr-2.5 accent-emerald-500 w-4 h-4"> 🗓️ HBI (Hari Besar Islam)</label>
-                        <label class="flex items-center p-3 bg-slate-800/20 border border-slate-700/50 rounded-xl cursor-pointer hover:bg-slate-800/60 transition-all duration-200"><input type="radio" name="div" value="Tarbiyah & Mading" x-model="divisi" required class="mr-2.5 accent-emerald-500 w-4 h-4"> 📚 Tarbiyah & Mading</label>
-                        <label class="flex items-center p-3 bg-slate-800/20 border border-slate-700/50 rounded-xl cursor-pointer hover:bg-slate-800/60 transition-all duration-200"><input type="radio" name="div" value="Kemakmuran Masjid" x-model="divisi" required class="mr-2.5 accent-emerald-500 w-4 h-4"> 🕌 Kemakmuran Masjid</label>
-                        <label class="flex items-center p-3 bg-slate-800/20 border border-slate-700/50 rounded-xl cursor-pointer hover:bg-slate-800/60 transition-all duration-200"><input type="radio" name="div" value="Kominfo" x-model="divisi" required class="mr-2.5 accent-emerald-500 w-4 h-4"> 📱 Kominfo (Media & Sosmed)</label>
+                    <label class="block text-sm font-medium text-slate-300 mb-3">Pilih Divisi yang Ingin Kamu Masuki *</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="HBI (Hari Besar Islam)" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 🗓️ HBI</label>
+                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Tarbiyah & Mading" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 📚 Tarbiyah & Mading</label>
+                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Kemakmuran Masjid" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 🕌 Kemakmuran Masjid</label>
+                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Kominfo" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 📱 Kominfo</label>
+                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Sekretaris" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 📝 Sekretaris</label>
+                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Bendahara" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 💰 Bendahara</label>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">Apa tujuan khusus yang ingin kamu capai di divisi tersebut? *</label>
+                    <input type="text" x-model="tujuan" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" placeholder="Contoh: Ingin belajar mengelola keuangan kas organisasi">
+                </div>
+                
+                <div class="flex gap-3 pt-4 text-sm">
+                    <button type="button" @click="step = 1" class="w-1/3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-3 rounded-xl transition">Kembali</button>
+                    <button type="button" @click="if(divisi && tujuan) step = 3" class="w-2/3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition shadow-lg">Lanjut Seleksi Esai →</button>
+                </div>
+            </div>
+
+            <!-- STEP 3: ALASAN & VISI MISI -->
+            <div x-show="step === 3" class="space-y-5">
+                <div class="border-b border-slate-800 pb-2 mb-4">
+                    <h3 class="text-lg font-semibold text-white">3. Alasan & Visi Misi</h3>
+                </div>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">Alasan utama kamu ingin bergabung ke dalam organisasi Rohis? *</label>
+                    <textarea x-model="alasan" required rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" placeholder="Jabarkan alasan pribadimu..."></textarea>
+                </div>
+                
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-medium text-slate-300">Tuliskan Visi & Misi pribadimu mengikuti Rohis! *</label>
