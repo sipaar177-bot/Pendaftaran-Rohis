@@ -1,120 +1,1107 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pendaftaran Resmi Rohis 2026/2027</title>
-    <!-- Tailwind CSS Resmi -->
-    <script src="https://tailwindcss.com"></script>
-    <!-- Alpine.js untuk Logika Stepper -->
-    <script defer src="https://jsdelivr.net"></script>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style> body { font-family: 'Inter', sans-serif; } </style>
-</head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+'use client';
 
-    <!-- Container Utama menggunakan Alpine.js -->
-    <div x-data="{ step: 1, nama: '', kelas: '', jk: '', wa: '', divisi: '', tujuan: '', alasan: '', visimisi: '' }" class="bg-slate-900 border border-slate-800 shadow-2xl rounded-2xl max-w-xl w-full p-6 md:p-8 transition-all duration-300 my-4">
-        
-        <!-- Header -->
-        <div class="text-center mb-8" x-show="step < 4">
-            <span class="bg-emerald-500/10 text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider border border-emerald-500/20">Masa Bakti 2026 / 2027</span>
-            <h1 class="text-2xl font-bold text-white mt-2">Pendaftaran Anggota Baru ROHIS</h1>
-            <p class="text-sm text-slate-400 mt-1">Sistem Seleksi dan Peminatan Anggota</p>
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence, Variants } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { 
+  Sparkles, CheckCircle2, Search, ArrowRight, ArrowLeft,
+  Send, Loader2, ChevronRight, ChevronDown, BookOpen, Heart, Radio,
+  Plus, Mic, Award, RefreshCw, Wallet, Flame, ShieldCheck, HelpCircle,
+  Building2, Users2, Layers, CheckSquare
+} from 'lucide-react';
+
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz11BS54GYAT3ulzqgQPz31VKPGPgoU70MI5IyF-GL9jTWPVvpqBq8rwnHi8V1DgnIw/exec";
+
+const DIVISI = [
+  { id: "hbi", nama: "Hari Besar Islam (HBI)", deskripsi: "Mengonsep, merancang, dan mengelola seluruh acara keislaman besar di sekolah.", icon: Flame },
+  { id: "tarbiyah", nama: "Tarbiyah dan Mading", deskripsi: "Pusat edukasi dakwah kreatif, kajian rutin, dan buletin cetak maupun digital.", icon: BookOpen },
+  { id: "masjid", nama: "Kemakmuran Masjid", deskripsi: "Menjaga kenyamanan, sterilisasi, dan operasional kegiatan ibadah utama.", icon: Heart },
+  { id: "kominfo", nama: "Kominfo (Media dan Desain)", deskripsi: "Produksi konten visual, sinematografi, desain grafis, dan branding media sosial.", icon: Radio },
+  { id: "sekretaris", nama: "Sekretaris", deskripsi: "Manajemen administrasi, penyusunan proposal resmi, dan pengarsipan data.", icon: ShieldCheck },
+  { id: "bendahara", nama: "Bendahara", deskripsi: "Sistem akuntansi, pengelolaan anggaran kegiatan, dan transparansi dana.", icon: Wallet }
+];
+
+const GALERI = [
+  { src: "/momen1.jpeg", tag: "LDK", judul: "Latihan Dasar Kerohanian Rohis", deskripsi: "Memperdalam dan melatih jiwa kepemimpinan dan mempererat keterikatan antar anggota." },
+  { src: "/momen2.jpeg", tag: "Pertemuan", judul: "Turun Serta dalam Sebuah Event", deskripsi: "Mengasah kemampuan kerja sama tim, mendapatkan pengalaman dan adaptif." },
+  { src: "/momen3.jpeg", tag: "Aksi Sosial", judul: "Collab dengan Organisasi lain", deskripsi: "Aksi nyata terjun ke masyarakat membawa kebermanfaatan." }
+];
+
+const FAQS = [
+  { q: "Apakah Hanya Murid Pintar Mengaji Yang Boleh Mendaftar?", a: "Tentu saja tidak! Semua murid bisa mendaftar, nanti kita akan belajar bersama-sama dari dasar." },
+  { q: "Bagaimana Jika Belum Punya Pengalaman Organisasi?", a: "Eitss santai, Di Rohis As-Sulthon kita bisa belajar dari nol dengan pendampingan kakak senior." },
+  { q: "Apa Saja Syarat Khusus Pendaftaran?", a: "Untuk Ikhwan (Laki-laki) bersedia belajar Adzan, dan untuk Akhwat (Perempuan) memiliki komitmen loyalitas yang tinggi." }
+];
+
+const MASTER_QUIZ_QUESTIONS = [
+  {
+    question: "Aktivitas mana yang paling menggambarkan minat utama kamu?",
+    options: [
+      { text: "Membuat poster visual, foto, atau edit video sinematik", category: "Kominfo (Media dan Desain)" },
+      { text: "Mengonsep, merencanakan, dan memimpin acara besar", category: "Hari Besar Islam (HBI)" },
+      { text: "Mengulas materi agama, menulis artikel, dan membuat mading", category: "Tarbiyah dan Mading" },
+      { text: "Menjaga kebersihan, kerapian masjid, dan kelengkapan ibadah", category: "Kemakmuran Masjid" },
+      { text: "Penyusunan surat-menyurat, proposal resmi, dan notula rapat", category: "Sekretaris" },
+      { text: "Pencatatan kas harian, menghitung anggaran, dan kelola keuangan", category: "Bendahara" }
+    ]
+  },
+  {
+    question: "Dalam sebuah tim kerja, peran apa yang paling ingin kamu ambil?",
+    options: [
+      { text: "Tim Publikasi & Dokumentasi Media Sosial", category: "Kominfo (Media dan Desain)" },
+      { text: "Ketua Pelaksana / Konseptor Acara Utama", category: "Hari Besar Islam (HBI)" },
+      { text: "Penyusun Materi Kajian / Pembuat Edukasi Publik", category: "Tarbiyah dan Mading" },
+      { text: "Tim Operasional Sarana & Prasarana Masjid", category: "Kemakmuran Masjid" },
+      { text: "Administrator Proposal & Pengarsip Dokumen", category: "Sekretaris" },
+      { text: "Manajer Keuangan & Pemegang Bendahara", category: "Bendahara" }
+    ]
+  },
+  {
+    question: "Apa kelebihan atau keahlian utama yang paling menonjol dari dirimu?",
+    options: [
+      { text: "Kreatif, imajinatif, dan suka hal visual modern", category: "Kominfo (Media dan Desain)" },
+      { text: "Public speaking baik, tegas, dan percaya diri", category: "Hari Besar Islam (HBI)" },
+      { text: "Suka membaca, menulis, dan membagikan wawasan bermanfaat", category: "Tarbiyah dan Mading" },
+      { text: "Ringan tangan, suka kebersihan, dan peduli kenyamanan ibadah", category: "Kemakmuran Masjid" },
+      { text: "Teliti, rapi, teratur, dan pandai dalam hal ketikan tulisan", category: "Sekretaris" },
+      { text: "Jujur, terperinci dalam hal angka, serta hemat & amanah", category: "Bendahara" }
+    ]
+  },
+  {
+    question: "Aplikasi atau alat kerja apa yang paling kamu sukai?",
+    options: [
+      { text: "Canva, CapCut, Photoshop, Premiere, atau Figma", category: "Kominfo (Media dan Desain)" },
+      { text: "Mic, Rundown Acara, dan Panggung Acara", category: "Hari Besar Islam (HBI)" },
+      { text: "Buku catatan, Microsoft Word untuk artikel, dan Alat Tulis Kreatif", category: "Tarbiyah dan Mading" },
+      { text: "Peralatan kebersihan, sound system masjid, dan sajadah", category: "Kemakmuran Masjid" },
+      { text: "Microsoft Word, Google Docs, Binder, dan Stempel Resmi", category: "Sekretaris" },
+      { text: "Microsoft Excel, Google Sheets, Kalkulator, dan Buku Kas", category: "Bendahara" }
+    ]
+  },
+  {
+    question: "Apa target kontribusi terbesarmu saat diterima di Rohis As-Sulthon?",
+    options: [
+      { text: "Membuat tampilan feed Instagram & TikTok Rohis makin keren", category: "Kominfo (Media dan Desain)" },
+      { text: "Membuat event-event keislaman yang ramai dan berkesan", category: "Hari Besar Islam (HBI)" },
+      { text: "Menghidupkan mading sekolah dengan konten dakwah kreatif", category: "Tarbiyah dan Mading" },
+      { text: "Menciptakan suasana masjid sekolah yang bersih dan nyaman", category: "Kemakmuran Masjid" },
+      { text: "Merapikan seluruh arsip proposal dan keorganisasian", category: "Sekretaris" },
+      { text: "Mengelola transparansi laporan kas dana Rohis dengan jujur", category: "Bendahara" }
+    ]
+  }
+];
+
+const shuffleArray = <T,>(array: T[]): T[] => {
+  return [...array].sort(() => Math.random() - 0.5);
+};
+
+// Variasi Animasi Per Kata
+const letterVariants: Variants = {
+  hidden: { opacity: 0, y: 20, rotateX: -90 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    rotateX: 0,
+    transition: {
+      delay: i * 0.04,
+      type: "spring",
+      stiffness: 150,
+      damping: 12
+    }
+  })
+};
+
+const slideVariants: Variants = {
+  enter: (direction: number) => ({
+    x: direction > 0 ? 300 : -300,
+    opacity: 0,
+    scale: 0.95
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    scale: 1,
+    transition: { type: "spring", stiffness: 200, damping: 22 }
+  },
+  exit: (direction: number) => ({
+    x: direction < 0 ? 300 : -300,
+    opacity: 0,
+    scale: 0.95,
+    transition: { duration: 0.25 }
+  })
+};
+
+const containerStagger: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08, delayChildren: 0.05 }
+  }
+};
+
+const itemFadeUp: Variants = {
+  hidden: { opacity: 0, y: 30, scale: 0.95 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    scale: 1,
+    transition: { type: "spring", stiffness: 180, damping: 20 }
+  }
+};
+
+export default function RohisAsSulthonWeb() {
+  const [mounted, setMounted] = useState(false);
+  const [snowDots, setSnowDots] = useState<any[]>([]);
+  const [tab, setTab] = useState('beranda');
+  
+  // Step Form Pendaftaran (3 Slide Wajib)
+  const [formSlide, setFormSlide] = useState(1);
+  const [slideDirection, setSlideDirection] = useState(1);
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const [quizQuestions, setQuizQuestions] = useState<typeof MASTER_QUIZ_QUESTIONS>([]);
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, string>>({});
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [quizResult, setQuizResult] = useState<string | null>(null);
+  
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  const [form, setForm] = useState({
+    nama: '', nisn: '', kelas: '', jkel: 'Laki-laki (Ikhwan)', wa: '',
+    syaratKhusus: false, divisi: '', tujuanDivisi: '', riwayatOrg: '',
+    alasan: '', visiMisi: '', manajemenWaktu: ''
+  });
+
+  const [inputNisn, setInputNisn] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchResult, setSearchResult] = useState<any>(null);
+
+  useEffect(() => {
+    setMounted(true);
+
+    const generatedDots = Array.from({ length: 40 }).map((_, i) => ({
+      id: i,
+      size: Math.random() * 6 + 2,
+      left: `${Math.random() * 100}%`,
+      duration: Math.random() * 6 + 4,
+      delay: Math.random() * 5,
+      opacity: Math.random() * 0.7 + 0.3
+    }));
+    setSnowDots(generatedDots);
+
+    initRandomQuiz();
+  }, []);
+
+  const initRandomQuiz = () => {
+    const shuffledQuestions = shuffleArray(MASTER_QUIZ_QUESTIONS).map(q => ({
+      ...q,
+      options: shuffleArray(q.options)
+    }));
+    setQuizQuestions(shuffledQuestions);
+    setQuizAnswers({});
+    setCurrentQuestion(0);
+    setQuizResult(null);
+  };
+
+  const handleSelectQuizAnswer = (category: string) => {
+    const updatedAnswers = { ...quizAnswers, [currentQuestion]: category };
+    setQuizAnswers(updatedAnswers);
+
+    if (currentQuestion < quizQuestions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+    } else {
+      const counts: Record<string, number> = {};
+      Object.values(updatedAnswers).forEach((cat) => {
+        counts[cat] = (counts[cat] || 0) + 1;
+      });
+
+      let highestCategory = "";
+      let maxCount = 0;
+      Object.entries(counts).forEach(([cat, count]) => {
+        if (count > maxCount) {
+          maxCount = count;
+          highestCategory = cat;
+        }
+      });
+
+      setQuizResult(highestCategory);
+      confetti({ particleCount: 70, spread: 60, colors: ['#f97316', '#ffffff'] });
+    }
+  };
+
+  const nextSlide = () => {
+    if (formSlide === 1) {
+      if (!form.nama.trim() || !form.nisn.trim() || !form.kelas.trim() || !form.wa.trim()) {
+        alert("⚠️ Ada yang belum keisi woila!");
+        return;
+      }
+    } else if (formSlide === 2) {
+      if (!form.divisi || !form.tujuanDivisi.trim() || !form.syaratKhusus) {
+        alert("⚠️ Harap pilih Divisi, isi Tujuan, dan centang Kesanggupan Syarat Khusus pada Slide 2!");
+        return;
+      }
+    }
+    setSlideDirection(1);
+    setFormSlide((prev) => Math.min(prev + 1, 3));
+  };
+
+  const prevSlide = () => {
+    setSlideDirection(-1);
+    setFormSlide((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!form.alasan.trim() || !form.visiMisi.trim() || !form.manajemenWaktu.trim() || !form.riwayatOrg.trim()) {
+      alert("⚠️ Harap jawab seluruh pertanyaan esai pada Slide 3!");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      if (GOOGLE_SCRIPT_URL !== "https://script.google.com/macros/s/AKfycbz11BS54GYAT3ulzqgQPz31VKPGPgoU70MI5IyF-GL9jTWPVvpqBq8rwnHi8V1DgnIw/exec") {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form)
+        });
+      }
+      setSubmitted(true);
+      confetti({ particleCount: 120, spread: 90, origin: { y: 0.6 }, colors: ['#f97316', '#ffffff'] });
+    } catch (err) {
+      alert("Terjadi kendala koneksi.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleCekNisn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputNisn.trim()) return;
+    
+    setIsSearching(true);
+    setSearchResult(null);
+
+    try {
+      if (GOOGLE_SCRIPT_URL === "https://script.google.com/macros/s/AKfycbz11BS54GYAT3ulzqgQPz31VKPGPgoU70MI5IyF-GL9jTWPVvpqBq8rwnHi8V1DgnIw/exec") {
+        setTimeout(() => {
+          if (inputNisn === "0051234567") {
+            setSearchResult({ status: 'LOLOS', nama: 'Ahmad Winarto', divisi: 'Kominfo (Media dan Desain)' });
+            confetti({ particleCount: 50, colors: ['#f97316', '#ffffff'] });
+          } else {
+            setSearchResult({ status: 'TIDAK_DITEMUKAN' });
+          }
+          setIsSearching(false);
+        }, 600);
+        return;
+      }
+
+      const res = await fetch(`${GOOGLE_SCRIPT_URL}?nisn=${inputNisn.trim()}`);
+      const data = await res.json();
+      setSearchResult(data);
+      if (data.status === 'LOLOS') confetti({ particleCount: 70, colors: ['#f97316', '#ffffff'] });
+    } catch (err) {
+      alert("Pencarian gagal diproses.");
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  // Helper untuk Memecah Teks menjadi Animasi Per Kata
+  const renderAnimatedText = (text: string, className: string = "") => {
+    const words = text.split(" ");
+    return (
+      <span className={`inline-flex flex-wrap gap-x-2 ${className}`}>
+        {words.map((word, i) => (
+          <motion.span
+            key={i}
+            custom={i}
+            initial="hidden"
+            animate="visible"
+            variants={letterVariants}
+            className="inline-block"
+          >
+            {word}
+          </motion.span>
+        ))}
+      </span>
+    );
+  };
+
+  return (
+    <div suppressHydrationWarning className="min-h-screen bg-[#070709] text-zinc-100 font-sans selection:bg-orange-500/30 selection:text-orange-200 relative overflow-hidden pb-12">
+      
+      {/* 🌊 ANIMASI GELOMBANG & PARTICLES BACKGROUND */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        {/* Animated Wave Background SVG */}
+        <div className="absolute top-0 left-0 right-0 h-[500px] opacity-20">
+          <svg className="w-full h-full" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <motion.path
+              fill="#f97316"
+              animate={{
+                d: [
+                  "M0,192L48,197.3C96,203,192,213,288,192C384,171,480,117,576,112C672,107,768,149,864,165.3C960,181,1056,171,1152,149.3C1248,128,1344,96,1392,80L1440,64L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z",
+                  "M0,64L48,96C96,128,192,192,288,186.7C384,181,480,107,576,106.7C672,107,768,181,864,186.7C960,192,1056,128,1152,117.3C1248,107,1344,149,1392,170.7L1440,192L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z",
+                  "M0,192L48,197.3C96,203,192,213,288,192C384,171,480,117,576,112C672,107,768,149,864,165.3C960,181,1056,171,1152,149.3C1248,128,1344,96,1392,80L1440,64L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"
+                ]
+              }}
+              transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </svg>
         </div>
 
-        <!-- Progress Bar -->
-        <div class="mb-8" x-show="step < 4">
-            <div class="flex justify-between text-xs font-medium text-slate-500 mb-2">
-                <span x-text="'Tahapan ' + step + ' dari 3'"></span>
-                <span x-text="step === 1 ? '33%' : step === 2 ? '66%' : '100%'"></span>
+        {/* Floating Glowing Orbs */}
+        <motion.div
+          animate={{
+            scale: [1, 1.2, 1],
+            x: [0, 50, 0],
+            y: [0, -30, 0]
+          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-20 -left-20 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"
+        />
+        <motion.div
+          animate={{
+            scale: [1, 1.3, 1],
+            x: [0, -40, 0],
+            y: [0, 40, 0]
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-1/2 -right-20 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"
+        />
+
+        {/* Animated Snow/Particles */}
+        {mounted && snowDots.map((dot) => (
+          <motion.div
+            key={dot.id}
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ 
+              y: ["0vh", "105vh"],
+              x: [0, Math.sin(dot.id) * 30, 0],
+              opacity: [0, dot.opacity, dot.opacity, 0],
+              rotate: [0, 360]
+            }}
+            transition={{
+              duration: dot.duration,
+              repeat: Infinity,
+              ease: "linear",
+              delay: dot.delay
+            }}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: dot.left,
+              width: `${dot.size}px`,
+              height: `${dot.size}px`,
+              backgroundColor: '#f97316',
+              borderRadius: '50%',
+              boxShadow: '0 0 8px rgba(249, 115, 22, 0.6)'
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Grid Pattern Background Minimalis */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#14141c_1px,transparent_1px),linear-gradient(to_bottom,#14141c_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40 pointer-events-none" />
+
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-[#070709]/90 border-b border-zinc-800 backdrop-blur-md px-4 py-3.5">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
+          
+          <div className="flex items-center gap-3">
+            {/* ⭕ BUNDAR LOGO */}
+            <motion.div 
+              whileHover={{ scale: 1.08, rotate: 5 }}
+              className="w-10 h-10 rounded-full bg-zinc-900 border-2 border-orange-500/60 flex items-center justify-center p-0.5 shadow-lg overflow-hidden shadow-orange-500/10"
+            >
+              <img src="/logo-rohis.jpeg" alt="Logo Rohis" className="w-full h-full object-cover rounded-full" onError={(e) => { e.currentTarget.src = "https://icons8.com"; }} />
+            </motion.div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-xs tracking-wider text-white uppercase">Rohis As-Sulthon</span>
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+                </span>
+              </div>
+              <span className="text-[10px] text-zinc-400 font-mono tracking-tight">SMKN 1 REMBANG</span>
             </div>
-            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                <div class="bg-emerald-500 h-full transition-all duration-500 ease-in-out shadow-[0_0_10px_rgba(16,185,129,0.5)]" :style="'width: ' + (step === 1 ? '33%' : step === 2 ? '66%' : '100%')"></div>
-            </div>
+          </div>
+
+          <nav className="flex bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs">
+            {[
+              { id: 'beranda', label: 'Beranda' },
+              { id: 'daftar', label: 'Pendaftaran' },
+              { id: 'cek-status', label: 'Cek NISN' }
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`relative px-4 py-1.5 rounded-lg font-medium transition-all text-xs ${tab === item.id ? 'bg-orange-500 text-black font-semibold shadow-md' : 'text-zinc-400 hover:text-white'}`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
         </div>
+      </header>
 
-        <!-- FORM UTAMA -->
-        <form @submit.prevent="step = 4">
-            
-            <!-- STEP 1: DATA DIRI -->
-            <div x-show="step === 1" class="space-y-5">
-                <div class="border-b border-slate-800 pb-2 mb-4">
-                    <h3 class="text-lg font-semibold text-white">1. Identitas Pribadi</h3>
-                </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">Nama Lengkap *</label>
-                    <input type="text" x-model="nama" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="Sesuai absen kelas">
-                    <p class="text-[11px] text-slate-500 italic mt-0.5">Tulis nama lengkap Anda sesuai dengan lembar absen kelas resmi.</p>
-                </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">Kelas *</label>
-                    <input type="text" x-model="kelas" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="Contoh: X-PPLG 1">
-                    <p class="text-[11px] text-slate-500 italic mt-0.5">Masukkan jurusan dan rombongan belajar Anda saat ini.</p>
-                </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">Jenis Kelamin *</label>
-                    <select x-model="jk" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition">
-                        <option value="">Pilih Jenis Kelamin</option>
-                        <option value="Laki-laki">Laki-laki (Ikhwan)</option>
-                        <option value="Perempuan">Perempuan (Akhwat)</option>
-                    </select>
-                    <p class="text-[11px] text-slate-500 italic mt-0.5">Digunakan untuk pembagian kelompok mentoring agama nantinya.</p>
-                </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">No. WhatsApp Aktif *</label>
-                    <input type="tel" x-model="wa" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition" placeholder="08xxxxxxxxxx">
-                    <p class="text-[11px] text-slate-500 italic mt-0.5">Pastikan nomor ini aktif untuk diundang masuk ke grup utama koordinasi.</p>
-                </div>
-                
-                <div class="pt-4">
-                    <button type="button" @click="if(nama && kelas && jk && wa) step = 2" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition shadow-lg text-sm">Lanjut ke Peminatan Divisi →</button>
-                </div>
-            </div>
+      {/* Main Content */}
+      <main className="max-w-5xl mx-auto px-4 py-10 relative z-10">
+        <AnimatePresence mode="wait">
+          
+          {/* TAB BERANDA */}
+          {tab === 'beranda' && (
+            <motion.div key="beranda" initial="hidden" animate="visible" exit={{ opacity: 0, scale: 0.96 }} variants={containerStagger} className="space-y-14">
+              
+              {/* Hero Section */}
+              <motion.section variants={itemFadeUp} className="relative py-2 space-y-6">
+                <Plus className="absolute -top-4 left-0 w-3.5 h-3.5 text-orange-500/30" />
+                <Plus className="absolute -top-4 right-0 w-3.5 h-3.5 text-orange-500/30" />
 
-            <!-- STEP 2: DIVISI & TUJUAN -->
-            <div x-show="step === 2" class="space-y-5">
-                <div class="border-b border-slate-800 pb-2 mb-4">
-                    <h3 class="text-lg font-semibold text-white">2. Peminatan & Tujuan</h3>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400 text-[11px] font-mono">
+                  <Sparkles className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '4s' }} />
+                  Pendaftaran Anggota Baru Sesi 2026
                 </div>
-                
-                <div>
-                    <label class="block text-sm font-medium text-slate-300 mb-3">Pilih Divisi yang Ingin Kamu Masuki *</label>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="HBI (Hari Besar Islam)" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 🗓️ HBI</label>
-                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Tarbiyah & Mading" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 📚 Tarbiyah & Mading</label>
-                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Kemakmuran Masjid" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 🕌 Kemakmuran Masjid</label>
-                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Kominfo" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 📱 Kominfo</label>
-                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Sekretaris" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 📝 Sekretaris</label>
-                        <label class="flex items-center p-3.5 bg-slate-800/50 border border-slate-700 rounded-xl cursor-pointer hover:bg-slate-800 transition"><input type="radio" name="div" value="Bendahara" x-model="divisi" required class="mr-3 accent-emerald-500 w-4 h-4"> 💰 Bendahara</label>
+
+                <div className="space-y-4 max-w-2xl">
+                  {/* Judul Baru - Tanpa Kata Terbaik & Animasi Per Kata */}
+                  <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.18]">
+                    {renderAnimatedText("Wadah Bertumbuh, Berkarya, dan Mengabdi")}
+                  </h1>
+                  
+                  {/* Deskripsi Baru (Organisasi Rohis As-Sulthon) + Animasi Per Kata */}
+                  <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-lg">
+                    {renderAnimatedText("Bergabunglah bersama keluarga besar Organisasi Rohis As-Sulthon SMKN 1 Rembang. Asah skill kepemimpinan, sosial, dan keislamanmu di sini.")}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <motion.button 
+                    whileHover={{ scale: 1.04, x: 3 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => setTab('daftar')} 
+                    className="px-6 py-3 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs flex items-center gap-2.5 shadow-lg shadow-orange-500/20 transition-all"
+                  >
+                    Mulai Pendaftaran <ArrowRight className="w-4 h-4" />
+                  </motion.button>
+
+                  <motion.button 
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => setTab('cek-status')} 
+                    className="px-5 py-3 bg-zinc-900 border border-zinc-800 hover:border-orange-500/50 text-zinc-200 text-xs font-medium rounded-xl transition-all flex items-center gap-2"
+                  >
+                    <Search className="w-3.5 h-3.5 text-orange-400" /> Cek Status Seleksi
+                  </motion.button>
+                </div>
+
+                {/* Syarat Khusus Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4">
+                  <motion.div whileHover={{ y: -3 }} className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-3 hover:border-orange-500/40 transition-all">
+                    <div className="p-2 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20">
+                      <Mic className="w-4 h-4" />
                     </div>
-                </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">Apa tujuan khusus yang ingin kamu capai di divisi tersebut? *</label>
-                    <input type="text" x-model="tujuan" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" placeholder="Contoh: Ingin belajar mengelola keuangan kas organisasi">
-                </div>
-                
-                <div class="flex gap-3 pt-4 text-sm">
-                    <button type="button" @click="step = 1" class="w-1/3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-3 rounded-xl transition">Kembali</button>
-                    <button type="button" @click="if(divisi && tujuan) step = 3" class="w-2/3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-xl transition shadow-lg">Lanjut Seleksi Esai →</button>
-                </div>
-            </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white">Syarat Ikhwan (Laki-laki)</h4>
+                      <p className="text-[11px] text-zinc-400 mt-0.5">Wajib bisa Adzan atau bersedia belajar Adzan secara rutin.</p>
+                    </div>
+                  </motion.div>
 
-            <!-- STEP 3: ALASAN & VISI MISI -->
-            <div x-show="step === 3" class="space-y-5">
-                <div class="border-b border-slate-800 pb-2 mb-4">
-                    <h3 class="text-lg font-semibold text-white">3. Alasan & Visi Misi</h3>
+                  <motion.div whileHover={{ y: -3 }} className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 flex items-start gap-3 hover:border-orange-500/40 transition-all">
+                    <div className="p-2 rounded-xl bg-orange-500/10 text-orange-400 border border-orange-500/20">
+                      <Award className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-white">Syarat Akhwat (Perempuan)</h4>
+                      <p className="text-[11px] text-zinc-400 mt-0.5">Memiliki komitmen loyalitas tinggi, disiplin, dan keaktifan penuh.</p>
+                    </div>
+                  </motion.div>
                 </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">Alasan utama kamu ingin bergabung ke dalam organisasi Rohis? *</label>
-                    <textarea x-model="alasan" required rows="3" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition text-sm" placeholder="Jabarkan alasan pribadimu..."></textarea>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-zinc-800">
+                  {[
+                    { label: "Divisi Aktif", val: "6 Pilihan" },
+                    { label: "Anggota Aktif", val: "30+ Siswa" },
+                    { label: "Organisasi", val: "SMK Negeri 1 Rembang" },
+                    { label: "Status Pendaftaran", val: "Sesi Terbuka" }
+                  ].map((s, i) => (
+                    <motion.div whileHover={{ scale: 1.02 }} key={i} className="p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800">
+                      <span className="text-[10px] text-orange-400 font-mono uppercase tracking-wider">{s.label}</span>
+                      <span className="text-xs font-semibold text-white mt-1 block">{s.val}</span>
+                    </motion.div>
+                  ))}
                 </div>
-                
-                <div class="flex flex-col gap-1">
-                    <label class="text-sm font-medium text-slate-300">Tuliskan Visi & Misi pribadimu mengikuti Rohis! *</label>
+              </motion.section>
+
+              {/* Alur Seleksi Timeline */}
+              <motion.section variants={itemFadeUp} className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-mono font-semibold tracking-wider text-orange-400 uppercase">Alur Pendaftaran dan Seleksi</h2>
+                  <span className="text-[10px] text-zinc-500 font-mono">4 Tahapan</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    { step: "01", title: "Isi Formulir Online", desc: "Lengkapi data diri dan pilih divisi impianmu di tab Pendaftaran." },
+                    { step: "02", title: "Seleksi Berkas", desc: "Panitia akan memverifikasi data dan jawaban motivasimu." },
+                    { step: "03", title: "Wawancara Santai", desc: "Sesi kenalan, tes Adzan/komitmen, dan obrolan seru bersama senior." },
+                    { step: "04", title: "Pengumuman", desc: "Cek hasil kelulusan seleksi secara transparan lewat menu Cek NISN." }
+                  ].map((st, i) => (
+                    <motion.div whileHover={{ y: -4 }} key={i} className="p-4 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-2 hover:border-orange-500/30 transition-all">
+                      <span className="text-2xl font-black text-orange-500/40 font-mono">{st.step}</span>
+                      <h4 className="text-xs font-bold text-white">{st.title}</h4>
+                      <p className="text-[11px] text-zinc-400 leading-relaxed">{st.desc}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.section>
+
+              {/* KUIS INTERAKTIF DENGAN SOAL DIACAK */}
+              <motion.section variants={itemFadeUp} className="p-6 rounded-3xl bg-zinc-900/80 border border-zinc-800 space-y-5">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2.5 rounded-xl bg-orange-500/10 border border-orange-500/30 text-orange-400">
+                      <Layers className="w-4 h-4 animate-bounce" />
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-bold text-white uppercase tracking-wider">Kuis Rekomendasi Divisi</h3>
+                      <p className="text-[11px] text-zinc-400">Soal diacak otomatis setiap kali kamu mengulang kuis</p>
+                    </div>
+                  </div>
+                  {quizResult && (
+                    <button onClick={initRandomQuiz} className="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-orange-400 text-[10px] font-medium flex items-center gap-1.5 transition-all border border-orange-500/20">
+                      <RefreshCw className="w-3 h-3" /> Ulangi Soal
+                    </button>
+                  )}
+                </div>
+
+                {!quizResult && quizQuestions.length > 0 ? (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center text-[10px] font-mono">
+                      <span className="text-orange-400 font-semibold">Soal {currentQuestion + 1} Dari {quizQuestions.length}</span>
+                      <span className="text-zinc-400">{Math.round(((currentQuestion + 1) / quizQuestions.length) * 100)}% Selesai</span>
+                    </div>
+
+                    <h4 className="text-sm font-bold text-white p-3.5 rounded-xl bg-black border-l-4 border-orange-500 border-zinc-800">
+                      <span className="text-orange-400 mr-2">[Soal Acak {currentQuestion + 1}]</span>
+                      {quizQuestions[currentQuestion].question}
+                    </h4>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {quizQuestions[currentQuestion].options.map((opt, idx) => (
+                        <motion.button
+                          key={idx}
+                          whileHover={{ x: 3, backgroundColor: "rgba(249, 115, 22, 0.1)" }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleSelectQuizAnswer(opt.category)}
+                          className="p-3.5 rounded-xl bg-black/80 border border-zinc-800 hover:border-orange-500/50 text-xs text-left flex items-center justify-between group transition-all"
+                        >
+                          <span className="text-zinc-200 group-hover:text-orange-400 font-medium">{opt.text}</span>
+                          <span className="p-1 rounded-lg bg-zinc-900 text-zinc-400 text-[10px] ml-2 group-hover:bg-orange-500 group-hover:text-black transition-all">
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </span>
+                        </motion.button>
+                      ))}
+                    </div>
+                  </div>
+                ) : quizResult ? (
+                  <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="p-5 rounded-2xl bg-black border border-orange-500/40 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-orange-500/10 text-orange-400 flex items-center justify-center mx-auto border border-orange-500/30">
+                      <Sparkles className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-mono uppercase text-orange-400">Hasil Analisis Kuis Acak</span>
+                      <h4 className="text-base font-bold text-white mt-0.5">Sangat Cocok Bergabung Di Divisi <span className="text-orange-400 underline">{quizResult}</span></h4>
+                      <p className="text-[11px] text-zinc-400 mt-1 max-w-md mx-auto">Berdasarkan jawabanmu, minatmu paling dominan di divisi ini.</p>
+                    </div>
+                    <button 
+                      onClick={() => { setForm({...form, divisi: quizResult}); setTab('daftar'); }} 
+                      className="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs inline-flex items-center gap-2 transition-all shadow-md"
+                    >
+                      Pilih Divisi Ini dan Daftar Sekarang <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </motion.div>
+                ) : null}
+              </motion.section>
+
+              {/* Pilihan 6 Divisi */}
+              <motion.section variants={itemFadeUp} className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xs font-mono font-semibold tracking-wider text-orange-400 uppercase">Daftar 6 Divisi Organisasi</h2>
+                  <span className="text-[10px] text-zinc-500 font-mono">6 Departemen</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {DIVISI.map((item) => {
+                    const IconComp = item.icon;
+                    return (
+                      <motion.div whileHover={{ y: -5 }} key={item.id} className="p-5 rounded-2xl bg-zinc-900/60 border border-zinc-800 space-y-3 group hover:border-orange-500/50 transition-all">
+                        <div className="flex items-center justify-between">
+                          <div className="p-2.5 rounded-xl bg-black border border-orange-500/30 text-orange-400 group-hover:bg-orange-500 group-hover:text-black transition-colors">
+                            <IconComp className="w-4 h-4" />
+                          </div>
+                          <span className="text-[10px] font-mono text-zinc-500">DIV-0{item.id}</span>
+                        </div>
+                        <h3 className="font-bold text-xs text-white group-hover:text-orange-400 transition-colors">{item.nama}</h3>
+                        <p className="text-zinc-400 text-[11px] leading-relaxed">{item.deskripsi}</p>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </motion.section>
+
+              {/* Galeri Momen */}
+              <motion.section variants={itemFadeUp} className="space-y-4">
+                <h2 className="text-xs font-mono font-semibold tracking-wider text-orange-400 uppercase">Dokumentasi Kegiatan Rohis</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {GALERI.map((g, i) => (
+                    <motion.div whileHover={{ y: -4 }} key={i} className="bg-zinc-900/60 border border-zinc-800 rounded-2xl overflow-hidden group">
+                      <div className="aspect-video bg-black relative overflow-hidden">
+                        <img src={g.src} alt={g.judul} className="w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-110 transition-all duration-500" onError={(e) => { e.currentTarget.src = "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=600"; }} />
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-md bg-black/90 text-[9px] font-mono text-orange-400 border border-orange-500/30">{g.tag}</span>
+                      </div>
+                      <div className="p-4 space-y-1">
+                        <h4 className="font-semibold text-xs text-white">{g.judul}</h4>
+                        <p className="text-[10px] text-zinc-400 leading-relaxed">{g.deskripsi}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.section>
+
+              {/* FAQ Accordion */}
+              <motion.section variants={itemFadeUp} className="space-y-4">
+                <h2 className="text-xs font-mono font-semibold tracking-wider text-orange-400 uppercase">Pertanyaan Umum (FAQ)</h2>
+                <div className="space-y-2.5">
+                  {FAQS.map((faq, idx) => (
+                    <div key={idx} className="border border-zinc-800 bg-zinc-900/40 rounded-2xl overflow-hidden transition-all">
+                      <button 
+                        onClick={() => setOpenFaq(openFaq === idx ? null : idx)} 
+                        className="w-full p-4 text-left text-xs font-medium text-zinc-300 flex items-center justify-between hover:bg-orange-500/5"
+                      >
+                        <span>{faq.q}</span>
+                        <ChevronDown className={`w-4 h-4 text-orange-400 transition-transform ${openFaq === idx ? 'rotate-180' : ''}`} />
+                      </button>
+                      <AnimatePresence>
+                        {openFaq === idx && (
+                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="px-4 pb-4 text-[11px] text-zinc-400 leading-relaxed border-t border-zinc-800/50 pt-3">
+                            {faq.a}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  ))}
+                </div>
+              </motion.section>
+
+              {/* WA PANITIA (Bukan Kak Ara lagi) */}
+              <motion.section variants={itemFadeUp} className="p-5 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="space-y-1 text-center sm:text-left">
+                  <h4 className="text-xs font-bold text-white flex items-center gap-2 justify-center sm:justify-start">
+                    <HelpCircle className="w-4 h-4 text-orange-400" /> Masih Punya Pertanyaan Lain?
+                  </h4>
+                  <p className="text-[11px] text-zinc-400">Hubungi Panitia Pendaftaran Rohis As-Sulthon melalui WhatsApp resmi.</p>
+                </div>
+                <motion.a 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  href={`https://wa.me/6289529737282?text=${encodeURIComponent("Haii kak Ara, saya mau bertanya terkait pendaftaran Rohis As-Sulthon.")}`} 
+                  target="_blank" 
+                  rel="noreferrer" 
+                  className="px-4 py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs flex items-center gap-2 transition-all whitespace-nowrap shadow-md"
+                >
+                  Tanya Panitia Via WA
+                </motion.a>
+              </motion.section>
+
+            </motion.div>
+          )}
+
+          {/* TAB PENDAFTARAN - 3 SLIDE WAJIB DIISI */}
+          {tab === 'daftar' && (
+            <motion.div key="daftar" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="max-w-2xl mx-auto space-y-6">
+              
+              <div className="text-center space-y-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-white">Formulir Pendaftaran Online</h2>
+                <p className="text-xs text-zinc-400">Lengkapi 3 Tahap Pendaftaran Di Bawah Ini</p>
+              </div>
+
+              {/* Multi-Step Indicator Bar */}
+              <div className="flex items-center justify-between p-2 rounded-2xl bg-zinc-900 border border-zinc-800">
+                {[
+                  { step: 1, title: "1. Data Diri", icon: Users2 },
+                  { step: 2, title: "2. Pilihan Divisi", icon: Building2 },
+                  { step: 3, title: "3. Motivasi & Esai", icon: CheckSquare }
+                ].map((s) => (
+                  <div key={s.step} className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition-all ${formSlide === s.step ? 'bg-orange-500 text-black font-bold shadow' : 'text-zinc-500'}`}>
+                    <s.icon className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{s.title}</span>
+                    <span className="sm:hidden">Slide {s.step}</span>
+                  </div>
+                ))}
+              </div>
+
+              {submitted ? (
+                <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="p-8 rounded-3xl bg-zinc-900 border border-orange-500/40 text-center space-y-4 shadow-2xl">
+                  <div className="w-16 h-16 bg-orange-500/10 border border-orange-500/30 rounded-full flex items-center justify-center mx-auto text-orange-400">
+                    <CheckCircle2 className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold text-white">Pendaftaran Berhasil Terkirim!</h3>
+                  <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
+                    Terima kasih telah mendaftar di <strong className="text-orange-400">Organisasi Rohis As-Sulthon SMKN 1 Rembang</strong>. Silakan tunggu informasi jadwal wawancara selanjutnya.
+                  </p>
+                  <button onClick={() => { setSubmitted(false); setFormSlide(1); setTab('beranda'); }} className="px-6 py-2.5 bg-orange-500 text-black font-bold rounded-xl text-xs hover:bg-orange-400 transition-all">
+                    Kembali ke Beranda
+                  </button>
+                </motion.div>
+              ) : (
+                <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-zinc-900/90 border border-zinc-800 shadow-xl">
+                  
+                  <AnimatePresence custom={slideDirection} mode="wait">
+                    
+                    {/* SLIDE 1: DATA DIRI WAJIB */}
+                    {formSlide === 1 && (
+                      <motion.div 
+                        key="slide1"
+                        custom={slideDirection}
+                        variants={slideVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="space-y-4"
+                      >
+                        <div className="border-b border-zinc-800 pb-3 flex items-center justify-between">
+                          <h3 className="text-sm font-bold text-orange-400 uppercase tracking-wider flex items-center gap-2">
+                            <Users2 className="w-4 h-4" /> Slide 1 dari 3: Data Diri Pendaftar
+                          </h3>
+                          <span className="text-[10px] bg-orange-500/10 text-orange-400 px-2.5 py-0.5 rounded-full border border-orange-500/20 font-mono">Wajib Diisi</span>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Nama Lengkap *</label>
+                            <input 
+                              type="text" 
+                              required 
+                              value={form.nama} 
+                              onChange={(e) => setForm({...form, nama: e.target.value})} 
+                              placeholder="Contoh: Ahmad Winarto" 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="text-[11px] font-medium text-zinc-300 block mb-1">NISN *</label>
+                              <input 
+                                type="text" 
+                                required 
+                                value={form.nisn} 
+                                onChange={(e) => setForm({...form, nisn: e.target.value})} 
+                                placeholder="10 Digit NISN" 
+                                className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                              />
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-medium text-zinc-300 block mb-1">Kelas *</label>
+                              <input 
+                                type="text" 
+                                required 
+                                value={form.kelas} 
+                                onChange={(e) => setForm({...form, kelas: e.target.value})} 
+                                placeholder="Contoh: X TKJ B" 
+                                className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                              <label className="text-[11px] font-medium text-zinc-300 block mb-1">Jenis Kelamin *</label>
+                              <select 
+                                value={form.jkel} 
+                                onChange={(e) => setForm({...form, jkel: e.target.value})} 
+                                className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                              >
+                                <option value="Laki-laki (Ikhwan)">Laki-laki (Ikhwan)</option>
+                                <option value="Perempuan (Akhwat)">Perempuan (Akhwat)</option>
+                              </select>
+                            </div>
+                            <div>
+                              <label className="text-[11px] font-medium text-zinc-300 block mb-1">Nomor WhatsApp Aktif *</label>
+                              <input 
+                                type="text" 
+                                required 
+                                value={form.wa} 
+                                onChange={(e) => setForm({...form, wa: e.target.value})} 
+                                placeholder="081234567890x" 
+                                className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-4 flex justify-end">
+                          <button 
+                            type="button" 
+                            onClick={nextSlide} 
+                            className="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs flex items-center gap-2 transition-all shadow-md"
+                          >
+                            Lanjut ke Slide 2 <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {/* SLIDE 2: PILIHAN DIVISI & SYARAT KHUSUS WAJIB */}
+                    {formSlide === 2 && (
+                      <motion.div 
+                        key="slide2"
+                        custom={slideDirection}
+                        variants={slideVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="space-y-4"
+                      >
+                        <div className="border-b border-zinc-800 pb-3 flex items-center justify-between">
+                          <h3 className="text-sm font-bold text-orange-400 uppercase tracking-wider flex items-center gap-2">
+                            <Building2 className="w-4 h-4" /> Slide 2 dari 3: Divisi & Syarat
+                          </h3>
+                          <span className="text-[10px] bg-orange-500/10 text-orange-400 px-2.5 py-0.5 rounded-full border border-orange-500/20 font-mono">Wajib Diisi</span>
+                        </div>
+
+                        <div className="space-y-3">
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Pilihan Divisi Utama *</label>
+                            <select 
+                              required 
+                              value={form.divisi} 
+                              onChange={(e) => setForm({...form, divisi: e.target.value})} 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                            >
+                              <option value="">Pilih Divisi Organisasi</option>
+                              {DIVISI.map(d => (
+                                <option key={d.id} value={d.nama}>{d.nama}</option>
+                              ))}
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Tujuan Mengambil Divisi Ini *</label>
+                            <textarea 
+                              required 
+                              rows={2} 
+                              value={form.tujuanDivisi} 
+                              onChange={(e) => setForm({...form, tujuanDivisi: e.target.value})} 
+                              placeholder="Mengapa tertarik dengan divisi tersebut?" 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all resize-none"
+                            />
+                          </div>
+
+                          {/* CENTANG SYARAT KHUSUS WAJIB */}
+                          <div className="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 space-y-2">
+                            <span className="text-xs font-bold text-orange-400 block">Konfirmasi Syarat Khusus Organisasi</span>
+                            <label className="flex items-start gap-3 cursor-pointer">
+                              <input 
+                                type="checkbox" 
+                                checked={form.syaratKhusus} 
+                                onChange={(e) => setForm({...form, syaratKhusus: e.target.checked})} 
+                                className="mt-0.5 accent-orange-500 w-4 h-4 rounded"
+                              />
+                              <span className="text-[11px] text-zinc-300 leading-relaxed">
+                                {form.jkel.includes('Laki-laki') 
+                                  ? "Saya (Ikhwan) bersedia belajar Adzan dan ikut serta dalam giliran tugas muadzin masjid sekolah." 
+                                  : "Saya (Akhwat) berkomitmen menjaga loyalitas tinggi, disiplin, dan keaktifan penuh dalam kegiatan."}
+                              </span>
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="pt-4 flex justify-between">
+                          <button 
+                            type="button" 
+                            onClick={prevSlide} 
+                            className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs flex items-center gap-2 transition-all"
+                          >
+                            <ArrowLeft className="w-4 h-4" /> Kembali
+                          </button>
+                          <button 
+                            type="button" 
+                            onClick={nextSlide} 
+                            className="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs flex items-center gap-2 transition-all shadow-md"
+                          >
+                            Lanjut ke Slide 3 <ArrowRight className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {/* SLIDE 3: MOTIVASI & ESAI WAJIB */}
+                    {formSlide === 3 && (
+                      <motion.div 
+                        key="slide3"
+                        custom={slideDirection}
+                        variants={slideVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="space-y-4"
+                      >
+                        <div className="border-b border-zinc-800 pb-3 flex items-center justify-between">
+                          <h3 className="text-sm font-bold text-orange-400 uppercase tracking-wider flex items-center gap-2">
+                            <CheckSquare className="w-4 h-4" /> Slide 3 dari 3: Esai Motivasi
+                          </h3>
+                          <span className="text-[10px] bg-orange-500/10 text-orange-400 px-2.5 py-0.5 rounded-full border border-orange-500/20 font-mono">Wajib Diisi</span>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="space-y-3">
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Riwayat Pengalaman Organisasi *</label>
+                            <input 
+                              type="text" 
+                              required 
+                              value={form.riwayatOrg} 
+                              onChange={(e) => setForm({...form, riwayatOrg: e.target.value})} 
+                              placeholder="Tuliskan pengalamanmu (atau isi 'Belum Ada')" 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Alasan Ingin Bergabung *</label>
+                            <textarea 
+                              required 
+                              rows={2} 
+                              value={form.alasan} 
+                              onChange={(e) => setForm({...form, alasan: e.target.value})} 
+                              placeholder="Apa motivasi terbesarmu mendaftar di Organisasi Rohis As-Sulthon?" 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all resize-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Visi & Misi Kontribusi *</label>
+                            <textarea 
+                              required 
+                              rows={2} 
+                              value={form.visiMisi} 
+                              onChange={(e) => setForm({...form, visiMisi: e.target.value})} 
+                              placeholder="Apa target/ide karya yang ingin kamu bawa?" 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all resize-none"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] font-medium text-zinc-300 block mb-1">Rencana Manajemen Waktu *</label>
+                            <textarea 
+                              required 
+                              rows={2} 
+                              value={form.manajemenWaktu} 
+                              onChange={(e) => setForm({...form, manajemenWaktu: e.target.value})} 
+                              placeholder="Bagaimana caramu membagi waktu antara pelajaran dan organisasi?" 
+                              className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all resize-none"
+                            />
+                          </div>
+
+                          <div className="pt-4 flex justify-between items-center">
+                            <button 
+                              type="button" 
+                              onClick={prevSlide} 
+                              className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs flex items-center gap-2 transition-all"
+                            >
+                              <ArrowLeft className="w-4 h-4" /> Kembali
+                            </button>
+
+                            <button 
+                              type="submit" 
+                              disabled={isSubmitting} 
+                              className="px-6 py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs flex items-center gap-2 transition-all shadow-lg shadow-orange-500/20"
+                            >
+                              {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                              Kirim Pendaftaran Akhir
+                            </button>
+                          </div>
+                        </form>
+                      </motion.div>
+                    )}
+
+                  </AnimatePresence>
+
+                </div>
+              )}
+
+            </motion.div>
+          )}
+
+          {/* TAB CEK NISN */}
+          {tab === 'cek-status' && (
+            <motion.div key="cek-status" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="max-w-md mx-auto space-y-6">
+              <div className="text-center space-y-1">
+                <h2 className="text-lg font-bold text-white">Cek Status Hasil Seleksi</h2>
+                <p className="text-xs text-zinc-400">Masukkan NISN yang terdaftar pada saat pengisian formulir</p>
+              </div>
+
+              <form onSubmit={handleCekNisn} className="p-6 rounded-3xl bg-zinc-900 border border-zinc-800 space-y-4 shadow-xl">
+                <div>
+                  <label className="text-[11px] font-medium text-zinc-300 block mb-1">Nomor NISN Siswa</label>
+                  <input 
+                    type="text" 
+                    value={inputNisn} 
+                    onChange={(e) => setInputNisn(e.target.value)} 
+                    placeholder="Contoh: 0051234567" 
+                    className="w-full bg-black/80 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-orange-500 focus:outline-none transition-all font-mono"
+                  />
+                  <span className="text-[10px] text-zinc-500 mt-1 block">*Gunakan NISN '0051234567' untuk mode uji coba</span>
+                </div>
+
+                <button 
+                  type="submit" 
+                  disabled={isSearching} 
+                  className="w-full py-2.5 bg-orange-500 hover:bg-orange-400 text-black font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-md"
+                >
+                  {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                  Cek Hasil Sekarang
+                </button>
+              </form>
+
+              {searchResult && (
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 text-center space-y-2">
+                  {searchResult.status === 'LOLOS' ? (
+                    <div className="space-y-2">
+                      <div className="w-10 h-10 rounded-full bg-orange-500/10 text-orange-400 flex items-center justify-center mx-auto border border-orange-500/30">
+                        <CheckCircle2 className="w-5 h-5" />
+                      </div>
+                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">SELAMAT! ANDA DINYATAKAN LOLOS</h4>
+                      <p className="text-xs text-zinc-300">Nama: <strong className="text-white">{searchResult.nama}</strong></p>
+                      <p className="text-xs text-zinc-300">Divisi Diterima: <strong className="text-orange-400">{searchResult.divisi}</strong></p>
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-orange-400">Data Tidak Ditemukan / Belum Diproses</p>
+                      <p className="text-[11px] text-zinc-400">Pastikan NISN yang kamu ketik sudah benar atau hubungi panitia jika mengalami kendala.</p>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </motion.div>
+          )}
+
+        </AnimatePresence>
+      </main>
+
+      {/* Footer */}
+      <footer className="max-w-5xl mx-auto px-4 pt-10 border-t border-zinc-800 text-center text-[11px] text-zinc-500 space-y-2">
+        <p>© 2026 Organisasi Rohis As-Sulthon SMKN 1 Rembang. All rights reserved.</p>
+        <p className="font-mono text-[10px]">Web Developer : Arasyifa Sucipta.</p>
+      </footer>
+
+    </div>
+  );
+}
